@@ -16,11 +16,7 @@ Amount fields are always strings. Evidence is public refs only.
 - Base (eip155:8453) — USDC via Transfer event
 - Solana — sketch only (`src/solana.js`)
 
-## Multi-asset note
-The current implementation hardcodes Base USDC.  
-To support EURC or other assets, pass the token contract address and filter logs by that address.
-
-## Usage
+## Usage (library)
 
 ```js
 import { checkX402Settlement } from "./src/index.js";
@@ -34,10 +30,16 @@ const result = await checkX402Settlement({
 console.log(result.verified, result.reason);
 ```
 
-## Railway deployment
-This service can be deployed on Railway (aligned with the Soft* infrastructure principle).
+## HTTP Server (demo / Railway)
 
-- `railway.toml` and `Dockerfile` are included.
-- No Aiven dependency (stateless verification).
+```bash
+npm install
+npm start
+```
+
+- `GET /health` — health check
+- `POST /check` — body: `{ transactionHash, expectedPayer, expectedPayee, expectedAmountMinor }`
+
+Deployable on Railway with the included `railway.toml` and `Dockerfile`.
 
 See also: [verification-core](https://github.com/minikwave/verification-core) · [blockwave-modules](https://github.com/minikwave/blockwave-modules)
