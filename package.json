@@ -1,0 +1,10 @@
+{
+  "name": "x402-evidence-check",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.js",
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "license": "MIT"
+}
