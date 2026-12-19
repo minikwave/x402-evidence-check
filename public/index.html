@@ -16,6 +16,7 @@
     #result { margin-top: 24px; padding: 16px; background: #f7f7f7; border-radius: 8px; }
     .ok { color: #0a0; font-weight: 600; }
     .fail { color: #c00; font-weight: 600; }
+    .next { font-size: 0.9rem; color: #555; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -75,7 +76,7 @@
         const json = await res.json();
 
         if (json.verified) {
-          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved to the right place for the right amount.</p>`;
+          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved to the right place for the right amount.</p><p class="next">You can share this transaction so others can check it too.</p>`;
         } else {
           let msg = "The details don't match this transaction.";
           if (json.reason === "tx_not_success" || json.reason === "demo_placeholder") {
