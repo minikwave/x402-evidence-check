@@ -17,6 +17,7 @@
     .ok { color: #0a0; font-weight: 600; }
     .fail { color: #c00; font-weight: 600; }
     .next { font-size: 0.9rem; color: #555; margin-top: 8px; }
+    ul { margin: 8px 0; padding-left: 20px; }
   </style>
 </head>
 <body>
@@ -79,10 +80,12 @@
           box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved to the right place for the right amount.</p><p class="next">You can share this transaction so others can check it too.</p>`;
         } else {
           let msg = "The details don't match this transaction.";
+          let extra = "<ul><li>Check the transaction hash</li><li>Check who paid and who received</li><li>Check the amount</li></ul>";
           if (json.reason === "tx_not_success" || json.reason === "demo_placeholder") {
-            msg = "This doesn't look like a completed payment. Try a real transaction from Base.";
+            msg = "This doesn't look like a completed payment.";
+            extra = "<p class=\"next\">Try a real transaction from Base.</p>";
           }
-          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${msg}</p>`;
+          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${msg}</p>${extra}`;
         }
       } catch (err) {
         box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please wait a moment and try again.</p>`;
