@@ -35,4 +35,6 @@ Library and API details are in the code. Amount is always a string. No SoftAgent
 
 Deployable on Railway.
 
+If zero-knowledge proofs are considered later, see [Where ZK Could Fit](https://github.com/minikwave/blockwave-modules/blob/main/docs/zk-placement.md). ZK is not required for current checks.
+
 See also: [blockwave-modules](https://github.com/minikwave/blockwave-modules)
