@@ -1,22 +1,42 @@
 # x402 Evidence Check
 
-Independent on-chain settlement verification for x402 payments.
+Check whether a Base USDC transfer actually happened.
 
-After receiving a PAYMENT-RESPONSE or SoftPay receipt, confirm the USDC (or other asset) transfer matches expected payer, payee, and amount.
+After a SoftPay receipt or an x402 PAYMENT-RESPONSE, confirm the on-chain transfer matches the expected payer, payee, and amount.
 
-**Positioning**
-- External tool. SoftAgent / SoftPay can consume the result as a public ref.
-- SoftPay owns payment execution. This tool only verifies the on-chain result.
-- Compatible with SoftPay's x402 exact adapter and CDP facilitator patterns.
+**What this is**
+- An independent verification tool.
+- SoftPay owns payment execution. This tool only checks the result.
+- SoftAgent can use the result as a public evidence ref.
 - No SoftAgent or SoftPay core dependency.
 
-Amount fields are always strings. Evidence is public refs only.
+Amount is always a string. Evidence is public refs only.
 
-## Supported networks (current)
-- Base (eip155:8453) — USDC via Transfer event
-- Solana — sketch only (`src/solana.js`)
+## Try it now (Demo UI)
 
-## Usage (library)
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:3000  
+Fill in a transaction hash and the expected values. The page shows whether the settlement matches.
+
+## API
+
+- `GET /health` — `{ "status": "ok" }`
+- `POST /check`
+  ```json
+  {
+    "transactionHash": "0x...",
+    "expectedPayer": "0x...",
+    "expectedPayee": "0x...",
+    "expectedAmountMinor": "5000"
+  }
+  ```
+  Response: `{ "verified": true, "reason": "ok" }` or `{ "verified": false, "reason": "..." }`
+
+## Library usage
 
 ```js
 import { checkX402Settlement } from "./src/index.js";
@@ -27,19 +47,9 @@ const result = await checkX402Settlement({
   expectedPayee: "0x...",
   expectedAmountMinor: "5000",
 });
-console.log(result.verified, result.reason);
 ```
 
-## HTTP Server (demo / Railway)
-
-```bash
-npm install
-npm start
-```
-
-- `GET /health` — health check
-- `POST /check` — body: `{ transactionHash, expectedPayer, expectedPayee, expectedAmountMinor }`
-
-Deployable on Railway with the included `railway.toml` and `Dockerfile`.
+## Deploy
+Ready for Railway (`railway.toml` + `Dockerfile` included).
 
 See also: [verification-core](https://github.com/minikwave/verification-core) · [blockwave-modules](https://github.com/minikwave/blockwave-modules)
