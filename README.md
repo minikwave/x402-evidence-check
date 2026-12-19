@@ -1,18 +1,17 @@
-# x402 Evidence Check
+# Check if a payment went through
 
-Check whether a Base USDC transfer actually happened.
+This tool tells you whether a USDC payment on Base actually happened.
 
-After a SoftPay receipt or an x402 PAYMENT-RESPONSE, confirm the on-chain transfer matches the expected payer, payee, and amount.
+You give it a transaction and the expected details. It checks the blockchain and says yes or no.
 
-**What this is**
-- An independent verification tool.
-- SoftPay owns payment execution. This tool only checks the result.
-- SoftAgent can use the result as a public evidence ref.
-- No SoftAgent or SoftPay core dependency.
+**Who this is for**
+- Anyone who needs to confirm a payment without reading code
+- Teams using SoftPay or x402 who want an independent check
+- Developers who want a small verification library
 
-Amount is always a string. Evidence is public refs only.
+SoftPay handles the payment. This tool only checks the result.
 
-## Try it now (Demo UI)
+## Try it in your browser
 
 ```bash
 npm install
@@ -20,36 +19,18 @@ npm start
 ```
 
 Open http://localhost:3000  
-Fill in a transaction hash and the expected values. The page shows whether the settlement matches.
+Paste a transaction hash and the expected payer, payee, and amount.  
+You'll see a clear "Payment confirmed" or "Payment not confirmed".
 
-## API
+## What the result means
 
-- `GET /health` — `{ "status": "ok" }`
-- `POST /check`
-  ```json
-  {
-    "transactionHash": "0x...",
-    "expectedPayer": "0x...",
-    "expectedPayee": "0x...",
-    "expectedAmountMinor": "5000"
-  }
-  ```
-  Response: `{ "verified": true, "reason": "ok" }` or `{ "verified": false, "reason": "..." }`
+- **Payment confirmed** — the transfer matches what you expected
+- **Payment not confirmed** — something doesn't match (wrong amount, wrong address, or transaction failed)
 
-## Library usage
+## For developers
 
-```js
-import { checkX402Settlement } from "./src/index.js";
+Library and API details are in the code. Amount is always a string. No SoftAgent or SoftPay installation required.
 
-const result = await checkX402Settlement({
-  transactionHash: "0x...",
-  expectedPayer: "0x...",
-  expectedPayee: "0x...",
-  expectedAmountMinor: "5000",
-});
-```
+Deployable on Railway.
 
-## Deploy
-Ready for Railway (`railway.toml` + `Dockerfile` included).
-
-See also: [verification-core](https://github.com/minikwave/verification-core) · [blockwave-modules](https://github.com/minikwave/blockwave-modules)
+See also: [blockwave-modules](https://github.com/minikwave/blockwave-modules)
