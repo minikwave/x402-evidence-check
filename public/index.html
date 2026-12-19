@@ -7,6 +7,7 @@
     body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
     h1 { font-size: 1.5rem; }
     .help { color: #444; font-size: 0.95rem; margin-bottom: 8px; }
+    details { margin: 12px 0; font-size: 0.9rem; color: #333; }
     label { display: block; margin-top: 14px; font-weight: 600; }
     .hint { font-weight: normal; color: #666; font-size: 0.85rem; }
     input { width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box; font-size: 1rem; }
@@ -20,6 +21,13 @@
 <body>
   <h1>Check if a payment went through</h1>
   <p class="help">Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.</p>
+
+  <details>
+    <summary>What do these fields mean?</summary>
+    <p><strong>Transaction hash</strong> — the long code from the blockchain (starts with 0x).<br>
+    <strong>Who paid / Who received</strong> — the wallet addresses.<br>
+    <strong>Amount</strong> — in the smallest units. For USDC, 5000 means 0.005 USDC.</p>
+  </details>
 
   <button type="button" class="secondary" id="fill-sample">Try with sample values</button>
 
