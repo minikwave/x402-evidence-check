@@ -9,7 +9,8 @@ You give it a transaction and the expected details. It checks the blockchain and
 - Teams using SoftPay or x402 who want an independent check
 - Developers who want a small verification library
 
-SoftPay handles the payment. This tool only checks the result.
+SoftPay handles the payment. This tool only checks the result.  
+It does not change how SoftPay or SoftAgent work.
 
 ## Try it in your browser
 
@@ -20,6 +21,7 @@ npm start
 
 Open http://localhost:3000  
 Paste a transaction hash and the expected payer, payee, and amount.  
+Or click **Try with sample values**.  
 You'll see a clear "Payment confirmed" or "Payment not confirmed".
 
 ## What the result means
