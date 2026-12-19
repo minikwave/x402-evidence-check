@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>x402 Evidence Check — Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; font-weight: 500; }
+    input, button { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    button { background: #111; color: #fff; border: none; cursor: pointer; margin-top: 16px; }
+    pre { background: #f4f4f4; padding: 12px; overflow: auto; }
+    .note { color: #555; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>x402 Evidence Check</h1>
+  <p class="note">Verify that a Base USDC transfer matches the expected payer, payee, and amount.<br>This is an independent tool. SoftPay owns execution; this only checks the on-chain result.</p>
+
+  <form id="form">
+    <label>Transaction Hash</label>
+    <input name="transactionHash" placeholder="0x..." required>
+
+    <label>Expected Payer</label>
+    <input name="expectedPayer" placeholder="0x..." required>
+
+    <label>Expected Payee</label>
+    <input name="expectedPayee" placeholder="0x..." required>
+
+    <label>Expected Amount (minor units, string)</label>
+    <input name="expectedAmountMinor" placeholder="5000" required>
+
+    <button type="submit">Check Settlement</button>
+  </form>
+
+  <h2>Result</h2>
+  <pre id="result">Submit the form to see the result.</pre>
+
+  <script>
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const res = await fetch("/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      document.getElementById("result").textContent = JSON.stringify(json, null, 2);
+    };
+  </script>
+</body>
+</html>
