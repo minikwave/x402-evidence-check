@@ -12,6 +12,14 @@ After receiving a PAYMENT-RESPONSE or SoftPay receipt, confirm the USDC (or othe
 
 Amount fields are always strings. Evidence is public refs only.
 
+## Supported networks (current)
+- Base (eip155:8453) — USDC via Transfer event
+- Solana — sketch only (`src/solana.js`)
+
+## Multi-asset note
+The current implementation hardcodes Base USDC.  
+To support EURC or other assets, pass the token contract address and filter logs by that address.
+
 ## Usage
 
 ```js
@@ -25,3 +33,5 @@ const result = await checkX402Settlement({
 });
 console.log(result.verified, result.reason);
 ```
+
+See also: [verification-core](https://github.com/minikwave/verification-core) · [blockwave-modules](https://github.com/minikwave/blockwave-modules)
