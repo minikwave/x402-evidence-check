@@ -34,4 +34,10 @@ const result = await checkX402Settlement({
 console.log(result.verified, result.reason);
 ```
 
+## Railway deployment
+This service can be deployed on Railway (aligned with the Soft* infrastructure principle).
+
+- `railway.toml` and `Dockerfile` are included.
+- No Aiven dependency (stateless verification).
+
 See also: [verification-core](https://github.com/minikwave/verification-core) · [blockwave-modules](https://github.com/minikwave/blockwave-modules)
