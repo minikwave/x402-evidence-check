@@ -18,44 +18,127 @@
     .fail { color: #c00; font-weight: 600; }
     .next { font-size: 0.9rem; color: #555; margin-top: 8px; }
     ul { margin: 8px 0; padding-left: 20px; }
+    .lang { font-size: 0.85rem; margin-bottom: 12px; }
   </style>
 </head>
 <body>
-  <h1>Check if a payment went through</h1>
-  <p class="help">Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.</p>
+  <div class="lang"><button type="button" class="secondary" id="lang" style="width:auto;padding:6px 12px;">한글</button></div>
+  <h1 id="title">Check if a payment went through</h1>
+  <p class="help" id="help">Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.</p>
 
   <details>
-    <summary>What do these fields mean?</summary>
-    <p><strong>Transaction hash</strong> — the long code from the blockchain (starts with 0x).<br>
+    <summary id="help-summary">What do these fields mean?</summary>
+    <p id="help-body"><strong>Transaction hash</strong> — the long code from the blockchain (starts with 0x).<br>
     <strong>Who paid / Who received</strong> — the wallet addresses.<br>
     <strong>Amount</strong> — in the smallest units. For USDC on Base, 1000000 means 1 USDC.</p>
-    <p>This checks Base USDC transfers. It does not move money or require a wallet.</p>
+    <p id="help-note">This checks Base USDC transfers. It does not move money or require a wallet.</p>
   </details>
 
   <button type="button" class="secondary" id="fill-sample">Try with sample values</button>
-  <p class="help" style="font-size:0.85rem;">Sample values are placeholders. They will not confirm a real payment. Use a real Base USDC transaction to see a real result.</p>
+  <p class="help" id="sample-note" style="font-size:0.85rem;">Sample values are placeholders. They will not confirm a real payment. Use a real Base USDC transaction to see a real result.</p>
 
   <form id="form">
-    <label>Transaction hash <span class="hint">(long code starting with 0x)</span></label>
+    <label id="label-tx">Transaction hash <span class="hint">(long code starting with 0x)</span></label>
     <input name="transactionHash" placeholder="0x..." required>
 
-    <label>Who paid <span class="hint">(wallet address)</span></label>
+    <label id="label-payer">Who paid <span class="hint">(wallet address)</span></label>
     <input name="expectedPayer" placeholder="0x..." required>
 
-    <label>Who should have received it <span class="hint">(wallet address)</span></label>
+    <label id="label-payee">Who should have received it <span class="hint">(wallet address)</span></label>
     <input name="expectedPayee" placeholder="0x..." required>
 
-    <label>Amount <span class="hint">(smallest units — 1000000 means 1 USDC)</span></label>
+    <label id="label-amount">Amount <span class="hint">(smallest units — 1000000 means 1 USDC)</span></label>
     <input name="expectedAmountMinor" placeholder="1000000" required>
 
-    <button type="submit">Check payment</button>
+    <button type="submit" id="submit">Check payment</button>
   </form>
 
   <div id="result">
-    <p>The result will show here.</p>
+    <p id="result-placeholder">The result will show here.</p>
   </div>
 
   <script>
+    let ko = false;
+    const texts = {
+      en: {
+        title: "Check if a payment went through",
+        help: "Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.",
+        helpSummary: "What do these fields mean?",
+        helpBody: "<strong>Transaction hash</strong> — the long code from the blockchain (starts with 0x).<br><strong>Who paid / Who received</strong> — the wallet addresses.<br><strong>Amount</strong> — in the smallest units. For USDC on Base, 1000000 means 1 USDC.",
+        helpNote: "This checks Base USDC transfers. It does not move money or require a wallet.",
+        sampleBtn: "Try with sample values",
+        sampleNote: "Sample values are placeholders. They will not confirm a real payment. Use a real Base USDC transaction to see a real result.",
+        labelTx: "Transaction hash <span class=\"hint\">(long code starting with 0x)</span>",
+        labelPayer: "Who paid <span class=\"hint\">(wallet address)</span>",
+        labelPayee: "Who should have received it <span class=\"hint\">(wallet address)</span>",
+        labelAmount: "Amount <span class=\"hint\">(smallest units — 1000000 means 1 USDC)</span>",
+        submit: "Check payment",
+        resultPlaceholder: "The result will show here.",
+        checking: "Checking the transaction…",
+        confirmed: "Payment confirmed",
+        confirmedBody: "The money moved to the right place for the right amount.",
+        confirmedNext: "You can share this transaction so others can check it too.",
+        notConfirmed: "Payment not confirmed",
+        mismatch: "The details don't match this transaction.",
+        mismatchList: "<ul><li>Check the transaction hash</li><li>Check who paid and who received</li><li>Check the amount (smallest units)</li></ul>",
+        placeholder: "This doesn't look like a completed real payment.",
+        placeholderNext: "Try a real Base USDC transaction. Sample values are only for testing the form.",
+        error: "Couldn't check right now",
+        errorBody: "Please wait a moment and try again.",
+        errorNext: "Make sure the server is running.",
+        langBtn: "한글"
+      },
+      ko: {
+        title: "결제가 완료되었는지 확인",
+        help: "트랜잭션과 보낸 사람, 받은 사람을 붙여넣으세요.<br>돈이 실제로 옮겨지는지 알려드립니다.",
+        helpSummary: "이 항목들은 무엇인가요?",
+        helpBody: "<strong>트랜잭션 해시</strong> — 블록체인에서 본 긴 코드 (0x로 시작).<br><strong>보낸 사람 / 받은 사람</strong> — 지갑 주소.<br><strong>금액</strong> — 가장 작은 단위. Base USDC에서 1000000은 1 USDC입니다.",
+        helpNote: "Base USDC 전송을 확인합니다. 돈을 옮기거나 지갑이 필요하지 않습니다.",
+        sampleBtn: "샘플 값으로 시도",
+        sampleNote: "샘플 값은 플레이스홀더입니다. 실제 결제를 확인하지 않습니다. 실제 Base USDC 트랜잭션을 사용하세요.",
+        labelTx: "트랜잭션 해시 <span class=\"hint\">(0x로 시작하는 긴 코드)</span>",
+        labelPayer: "보낸 사람 <span class=\"hint\">(지갑 주소)</span>",
+        labelPayee: "받아야 하는 사람 <span class=\"hint\">(지갑 주소)</span>",
+        labelAmount: "금액 <span class=\"hint\">(가장 작은 단위 — 1000000은 1 USDC)</span>",
+        submit: "결제 확인",
+        resultPlaceholder: "결과가 여기에 나타납니다.",
+        checking: "트랜잭션을 확인하는 중…",
+        confirmed: "결제 확인됨",
+        confirmedBody: "돈이 맞는 곳으로 맞는 금액이 옮겨졌습니다.",
+        confirmedNext: "이 트랜잭션을 공유하면 다른 사람도 확인할 수 있습니다.",
+        notConfirmed: "결제 미확인",
+        mismatch: "입력한 내용이 트랜잭션과 맞지 않습니다.",
+        mismatchList: "<ul><li>트랜잭션 해시를 확인하세요</li><li>보낸 사람과 받은 사람을 확인하세요</li><li>금액(가장 작은 단위)을 확인하세요</li></ul>",
+        placeholder: "완료된 실제 결제로 보이지 않습니다.",
+        placeholderNext: "실제 Base USDC 트랜잭션을 사용해 보세요. 샘플 값은 폼 테스트용입니다.",
+        error: "지금 확인할 수 없습니다",
+        errorBody: "잠시 후 다시 시도해 주세요.",
+        errorNext: "서버가 실행 중인지 확인하세요.",
+        langBtn: "English"
+      }
+    };
+
+    function applyLang() {
+      const t = ko ? texts.ko : texts.en;
+      document.getElementById("title").textContent = t.title;
+      document.getElementById("help").innerHTML = t.help;
+      document.getElementById("help-summary").textContent = t.helpSummary;
+      document.getElementById("help-body").innerHTML = t.helpBody;
+      document.getElementById("help-note").textContent = t.helpNote;
+      document.getElementById("fill-sample").textContent = t.sampleBtn;
+      document.getElementById("sample-note").textContent = t.sampleNote;
+      document.getElementById("label-tx").innerHTML = t.labelTx;
+      document.getElementById("label-payer").innerHTML = t.labelPayer;
+      document.getElementById("label-payee").innerHTML = t.labelPayee;
+      document.getElementById("label-amount").innerHTML = t.labelAmount;
+      document.getElementById("submit").textContent = t.submit;
+      document.getElementById("result-placeholder").textContent = t.resultPlaceholder;
+      document.getElementById("lang").textContent = t.langBtn;
+      document.documentElement.lang = ko ? "ko" : "en";
+    }
+
+    document.getElementById("lang").onclick = () => { ko = !ko; applyLang(); };
+
     document.getElementById("fill-sample").onclick = () => {
       const form = document.getElementById("form");
       form.transactionHash.value = "0x0000000000000000000000000000000000000000000000000000000000000000";
@@ -67,8 +150,9 @@
     document.getElementById("form").onsubmit = async (e) => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target));
+      const t = ko ? texts.ko : texts.en;
       const box = document.getElementById("result");
-      box.innerHTML = "<p>Checking the transaction…</p>";
+      box.innerHTML = `<p>${t.checking}</p>`;
 
       try {
         const res = await fetch("/check", {
@@ -79,20 +163,22 @@
         const json = await res.json();
 
         if (json.verified) {
-          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved to the right place for the right amount.</p><p class="next">You can share this transaction so others can check it too.</p>`;
+          box.innerHTML = `<p class="ok">${t.confirmed}</p><p>${t.confirmedBody}</p><p class="next">${t.confirmedNext}</p>`;
         } else {
-          let msg = "The details don't match this transaction.";
-          let extra = "<ul><li>Check the transaction hash</li><li>Check who paid and who received</li><li>Check the amount (smallest units)</li></ul>";
+          let msg = t.mismatch;
+          let extra = t.mismatchList;
           if (json.reason === "tx_not_success" || json.reason === "demo_placeholder" || data.transactionHash.startsWith("0x00000000")) {
-            msg = "This doesn't look like a completed real payment.";
-            extra = "<p class=\"next\">Try a real Base USDC transaction. Sample values are only for testing the form.</p>";
+            msg = t.placeholder;
+            extra = `<p class="next">${t.placeholderNext}</p>`;
           }
-          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${msg}</p>${extra}`;
+          box.innerHTML = `<p class="fail">${t.notConfirmed}</p><p>${msg}</p>${extra}`;
         }
       } catch (err) {
-        box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please wait a moment and try again.</p><p class="next">Make sure the server is running.</p>`;
+        box.innerHTML = `<p class="fail">${t.error}</p><p>${t.errorBody}</p><p class="next">${t.errorNext}</p>`;
       }
     };
+
+    applyLang();
   </script>
 </body>
 </html>
