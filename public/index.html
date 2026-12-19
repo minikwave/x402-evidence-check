@@ -19,28 +19,28 @@
 </head>
 <body>
   <h1>Check if a payment went through</h1>
-  <p class="help">Paste a transaction and the expected details.<br>We'll tell you whether the money actually moved.</p>
+  <p class="help">Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.</p>
 
-  <button type="button" class="secondary" id="fill-sample">Fill with sample values</button>
+  <button type="button" class="secondary" id="fill-sample">Try with sample values</button>
 
   <form id="form">
-    <label>Transaction hash <span class="hint">(starts with 0x)</span></label>
+    <label>Transaction hash <span class="hint">(long code starting with 0x)</span></label>
     <input name="transactionHash" placeholder="0x..." required>
 
     <label>Who paid <span class="hint">(wallet address)</span></label>
     <input name="expectedPayer" placeholder="0x..." required>
 
-    <label>Who received <span class="hint">(wallet address)</span></label>
+    <label>Who should have received it <span class="hint">(wallet address)</span></label>
     <input name="expectedPayee" placeholder="0x..." required>
 
-    <label>Amount <span class="hint">(smallest units, e.g. 5000 = 0.005 USDC)</span></label>
+    <label>Amount <span class="hint">(smallest units — 5000 means 0.005 USDC)</span></label>
     <input name="expectedAmountMinor" placeholder="5000" required>
 
     <button type="submit">Check payment</button>
   </form>
 
   <div id="result">
-    <p>Results will appear here.</p>
+    <p>The result will show here.</p>
   </div>
 
   <script>
@@ -56,7 +56,7 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target));
       const box = document.getElementById("result");
-      box.innerHTML = "<p>Checking…</p>";
+      box.innerHTML = "<p>Checking the transaction…</p>";
 
       try {
         const res = await fetch("/check", {
@@ -67,12 +67,16 @@
         const json = await res.json();
 
         if (json.verified) {
-          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved as expected.</p>`;
+          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved to the right place for the right amount.</p>`;
         } else {
-          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${json.reason === "demo_placeholder" || json.reason === "tx_not_success" ? "This looks like a sample or invalid transaction." : "The details don't match the transaction."}</p><p>Try a real transaction hash from Base.</p>`;
+          let msg = "The details don't match this transaction.";
+          if (json.reason === "tx_not_success" || json.reason === "demo_placeholder") {
+            msg = "This doesn't look like a completed payment. Try a real transaction from Base.";
+          }
+          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${msg}</p>`;
         }
       } catch (err) {
-        box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please try again in a moment.</p>`;
+        box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please wait a moment and try again.</p>`;
       }
     };
   </script>
