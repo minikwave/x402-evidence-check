@@ -28,10 +28,12 @@
     <summary>What do these fields mean?</summary>
     <p><strong>Transaction hash</strong> — the long code from the blockchain (starts with 0x).<br>
     <strong>Who paid / Who received</strong> — the wallet addresses.<br>
-    <strong>Amount</strong> — in the smallest units. For USDC, 5000 means 0.005 USDC.</p>
+    <strong>Amount</strong> — in the smallest units. For USDC on Base, 1000000 means 1 USDC.</p>
+    <p>This checks Base USDC transfers. It does not move money or require a wallet.</p>
   </details>
 
   <button type="button" class="secondary" id="fill-sample">Try with sample values</button>
+  <p class="help" style="font-size:0.85rem;">Sample values are placeholders. They will not confirm a real payment. Use a real Base USDC transaction to see a real result.</p>
 
   <form id="form">
     <label>Transaction hash <span class="hint">(long code starting with 0x)</span></label>
@@ -43,8 +45,8 @@
     <label>Who should have received it <span class="hint">(wallet address)</span></label>
     <input name="expectedPayee" placeholder="0x..." required>
 
-    <label>Amount <span class="hint">(smallest units — 5000 means 0.005 USDC)</span></label>
-    <input name="expectedAmountMinor" placeholder="5000" required>
+    <label>Amount <span class="hint">(smallest units — 1000000 means 1 USDC)</span></label>
+    <input name="expectedAmountMinor" placeholder="1000000" required>
 
     <button type="submit">Check payment</button>
   </form>
@@ -59,7 +61,7 @@
       form.transactionHash.value = "0x0000000000000000000000000000000000000000000000000000000000000000";
       form.expectedPayer.value = "0x0000000000000000000000000000000000000000";
       form.expectedPayee.value = "0x0000000000000000000000000000000000000000";
-      form.expectedAmountMinor.value = "1000";
+      form.expectedAmountMinor.value = "1000000";
     };
 
     document.getElementById("form").onsubmit = async (e) => {
@@ -80,15 +82,15 @@
           box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved to the right place for the right amount.</p><p class="next">You can share this transaction so others can check it too.</p>`;
         } else {
           let msg = "The details don't match this transaction.";
-          let extra = "<ul><li>Check the transaction hash</li><li>Check who paid and who received</li><li>Check the amount</li></ul>";
-          if (json.reason === "tx_not_success" || json.reason === "demo_placeholder") {
-            msg = "This doesn't look like a completed payment.";
-            extra = "<p class=\"next\">Try a real transaction from Base.</p>";
+          let extra = "<ul><li>Check the transaction hash</li><li>Check who paid and who received</li><li>Check the amount (smallest units)</li></ul>";
+          if (json.reason === "tx_not_success" || json.reason === "demo_placeholder" || data.transactionHash.startsWith("0x00000000")) {
+            msg = "This doesn't look like a completed real payment.";
+            extra = "<p class=\"next\">Try a real Base USDC transaction. Sample values are only for testing the form.</p>";
           }
           box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${msg}</p>${extra}`;
         }
       } catch (err) {
-        box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please wait a moment and try again.</p>`;
+        box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please wait a moment and try again.</p><p class="next">Make sure the server is running.</p>`;
       }
     };
   </script>
