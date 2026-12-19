@@ -6,11 +6,12 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
     h1 { font-size: 1.5rem; }
-    .help { color: #444; font-size: 0.95rem; margin-bottom: 20px; }
+    .help { color: #444; font-size: 0.95rem; margin-bottom: 8px; }
     label { display: block; margin-top: 14px; font-weight: 600; }
     .hint { font-weight: normal; color: #666; font-size: 0.85rem; }
     input { width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box; font-size: 1rem; }
-    button { width: 100%; padding: 12px; margin-top: 20px; background: #111; color: #fff; border: none; font-size: 1rem; cursor: pointer; }
+    button { width: 100%; padding: 12px; margin-top: 12px; background: #111; color: #fff; border: none; font-size: 1rem; cursor: pointer; }
+    button.secondary { background: #eee; color: #111; margin-top: 8px; }
     #result { margin-top: 24px; padding: 16px; background: #f7f7f7; border-radius: 8px; }
     .ok { color: #0a0; font-weight: 600; }
     .fail { color: #c00; font-weight: 600; }
@@ -18,10 +19,12 @@
 </head>
 <body>
   <h1>Check if a payment went through</h1>
-  <p class="help">Paste a transaction and the expected details. We'll tell you whether the money actually moved on-chain.</p>
+  <p class="help">Paste a transaction and the expected details.<br>We'll tell you whether the money actually moved.</p>
+
+  <button type="button" class="secondary" id="fill-sample">Fill with sample values</button>
 
   <form id="form">
-    <label>Transaction link or hash <span class="hint">(starts with 0x)</span></label>
+    <label>Transaction hash <span class="hint">(starts with 0x)</span></label>
     <input name="transactionHash" placeholder="0x..." required>
 
     <label>Who paid <span class="hint">(wallet address)</span></label>
@@ -30,7 +33,7 @@
     <label>Who received <span class="hint">(wallet address)</span></label>
     <input name="expectedPayee" placeholder="0x..." required>
 
-    <label>Amount <span class="hint">(in smallest units, e.g. 5000 = 0.005 USDC)</span></label>
+    <label>Amount <span class="hint">(smallest units, e.g. 5000 = 0.005 USDC)</span></label>
     <input name="expectedAmountMinor" placeholder="5000" required>
 
     <button type="submit">Check payment</button>
@@ -41,6 +44,14 @@
   </div>
 
   <script>
+    document.getElementById("fill-sample").onclick = () => {
+      const form = document.getElementById("form");
+      form.transactionHash.value = "0x0000000000000000000000000000000000000000000000000000000000000000";
+      form.expectedPayer.value = "0x0000000000000000000000000000000000000000";
+      form.expectedPayee.value = "0x0000000000000000000000000000000000000000";
+      form.expectedAmountMinor.value = "1000";
+    };
+
     document.getElementById("form").onsubmit = async (e) => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target));
@@ -56,12 +67,12 @@
         const json = await res.json();
 
         if (json.verified) {
-          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The transfer matches what you expected.</p>`;
+          box.innerHTML = `<p class="ok">Payment confirmed</p><p>The money moved as expected.</p>`;
         } else {
-          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>Reason: ${json.reason || "unknown"}</p><p>Double-check the transaction and addresses.</p>`;
+          box.innerHTML = `<p class="fail">Payment not confirmed</p><p>${json.reason === "demo_placeholder" || json.reason === "tx_not_success" ? "This looks like a sample or invalid transaction." : "The details don't match the transaction."}</p><p>Try a real transaction hash from Base.</p>`;
         }
       } catch (err) {
-        box.innerHTML = `<p class="fail">Something went wrong</p><p>Please try again or check the values.</p>`;
+        box.innerHTML = `<p class="fail">Couldn't check right now</p><p>Please try again in a moment.</p>`;
       }
     };
   </script>
