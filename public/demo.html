@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x402 · Base USDC verification demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#122536;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:26px 22px 50px}
+nav,.line,.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.04em}
+.brand b{display:inline-block;background:#0c3342;color:#8bf1dc;border-radius:6px;padding:2px 8px;margin-right:6px;font:700 16px/1.5 monospace}
+button{font:inherit;cursor:pointer;border:1px solid #cbd5df;background:white;color:#20384a;border-radius:9px;padding:10px 14px;font-weight:600}
+button:hover{border-color:#0c736e}
+button:focus-visible{outline:3px solid #1d80de;outline-offset:4px}
+#language{font-size:14px;padding:5px 13px}
+header{margin:58px 0 30px}
+.eyebrow{font:700 13px/1.4 monospace;letter-spacing:.09em;color:#006a62}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.21;letter-spacing:-.055em;margin:12px 0}
+p{margin:9px 0;color:#4c6070}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.options button[aria-pressed=true]{background:#123e50;color:white;border-color:#123e50}
+article{background:white;border:1px solid #d9e1e7;border-radius:18px;padding:26px;box-shadow:0 7px 24px #152b4107}
+.indicator{color:#00675a;background:#e2f6ef;border-radius:6px;font-weight:700;padding:5px 11px}
+.indicator[data-state=mismatch]{color:#9a391a;background:#ffede5}
+.indicator[data-state=pending]{color:#744c02;background:#fff3d4}
+code{color:#546671;font-size:13px}
+.line{padding:16px 0;border-top:1px solid #e3e9ef}
+.line strong{font-variant-numeric:tabular-nums}
+#detail{min-height:55px;margin:18px 0}
+footer{font-size:14px;margin-top:18px;color:#5a6b7a}
+@media(max-width:480px){main{padding:20px 15px}header{margin:36px 0 25px}.options button{padding:11px 5px;font-size:14px}article{padding:18px}.line{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><div class="brand"><b>x402</b> Evidence Check</div><button type="button" id="language">English</button></nav>
+<header>
+<div class="eyebrow">BASE USDC · DEMO</div>
+<h1 id="title">전송 내역 검증 체험</h1>
+<p id="intro">가상 영수증과 주문 금액을 비교합니다. 아래에서 사례를 선택하세요.</p>
+</header>
+<div class="options">
+<button type="button" id="match" aria-pressed="true">일치</button>
+<button type="button" id="mismatch" aria-pressed="false">금액 차이</button>
+<button type="button" id="pending" aria-pressed="false">미확정</button>
+</div>
+<article aria-live="polite">
+<div class="top"><span id="outcome" class="indicator">확인 중</span><code id="reason"></code></div>
+<p id="detail"></p>
+<div class="line"><span id="requested">주문 금액</span><strong id="expected">—</strong></div>
+<div class="line"><span id="received">영수증 금액</span><strong id="observed">—</strong></div>
+</article>
+<footer id="notice">실거래가 없는 데모입니다. 지갑 연결이나 개인정보 입력 없이 가상 데이터만 사용합니다.</footer>
+</main>
+<script>
+const words = {
+  ko: {
+    language:"English", title:"전송 내역 검증 체험", intro:"가상 영수증과 주문 금액을 비교합니다. 아래에서 사례를 선택하세요.",
+    match:"일치", mismatch:"금액 차이", pending:"미확정", requested:"주문 금액", received:"영수증 금액",
+    notice:"실거래가 없는 데모입니다. 지갑 연결이나 개인정보 입력 없이 가상 데이터만 사용합니다.",
+    checking:"확인 중", unavailable:"결과를 가져오지 못했습니다. 사례를 다시 선택하세요.",
+    ok:"가상 영수증의 발신자와 수취인, 전송 금액이 모두 일치합니다.",
+    transfer_mismatch:"영수증 금액이 주문보다 0.000001 USDC 적습니다. 금액이 다르면 일치로 처리하지 않습니다.",
+    pending_or_unknown:"아직 영수증이 없어 결과를 확정할 수 없습니다. 다시 결제하지 말고 기존 거래 상태를 확인하세요."
+  },
+  en: {
+    language:"한국어", title:"Compare a transfer with an order", intro:"Choose a sample to see how the verifier reads a synthetic receipt.",
+    match:"Match", mismatch:"Mismatch", pending:"Pending", requested:"Order amount", received:"Receipt amount",
+    notice:"Simulation only. No live transactions, wallet connection or personal information.",
+    checking:"Checking", unavailable:"Could not load this example. Select a case to retry.",
+    ok:"The synthetic receipt matches the expected sender, recipient and amount.",
+    transfer_mismatch:"The receipt is short by 0.000001 USDC. A difference of one minor unit prevents a match.",
+    pending_or_unknown:"No receipt is available yet. Check the original transaction again before considering another payment."
+  }
+};
+const byId = id => document.getElementById(id);
+let lang = "ko", selected = "match", result, sequence = 0;
+function money(value) {
+  if (value == null) return "—";
+  const digits = value.padStart(7,"0");
+  return digits.slice(0,-6) + "." + digits.slice(-6) + " USDC";
+}
+function show() {
+  const t = words[lang];
+  document.documentElement.lang = lang;
+  for (const [id, value] of Object.entries(t)) if (byId(id)) byId(id).textContent = value;
+  for (const key of ["match","mismatch","pending"]) byId(key).setAttribute("aria-pressed", String(key === selected));
+  const outcome = byId("outcome");
+  outcome.dataset.state = result ? selected : "pending";
+  outcome.textContent = result === undefined ? t.checking : result ? t[selected] : "—";
+  byId("reason").textContent = result?.reason || "";
+  byId("detail").textContent = result === undefined ? "" : result ? t[result.reason] : t.unavailable;
+  byId("expected").textContent = money(result?.expectedAmountMinor);
+  byId("observed").textContent = money(result?.observedAmountMinor);
+}
+async function choose(scenario) {
+  const request = ++sequence;
+  selected = scenario;
+  result = undefined;
+  show();
+  try {
+    const res = await fetch("/check", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenario})});
+    const data = await res.json();
+    if (request !== sequence) return;
+    result = res.ok && data.demo && data.scenario === scenario ? data : null;
+  } catch {
+    if (request !== sequence) return;
+    result = null;
+  }
+  show();
+}
+for (const key of ["match","mismatch","pending"]) byId(key).onclick = () => choose(key);
+byId("language").onclick = () => { lang = lang === "ko" ? "en" : "ko"; show(); };
+choose("match");
+</script>
+</body>
+</html>

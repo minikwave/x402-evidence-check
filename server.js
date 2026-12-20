@@ -3,11 +3,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkX402Settlement } from "./src/index.js";
+import { runDemo } from "./src/demo.js";
 
 const html = readFileSync(new URL("./public/index.html", import.meta.url));
+const demoHtml = readFileSync(new URL("./public/demo.html", import.meta.url));
 const sha = process.env.RAILWAY_GIT_COMMIT_SHA || "";
 
-export function createServer(reader) {
+export function createServer(reader, {demo = false} = {}) {
   return http.createServer(async (req, res) => {
     const json = (status, data) => {
       res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -15,10 +17,11 @@ export function createServer(reader) {
     };
     if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(html);
+      return res.end(demo ? demoHtml : html);
     }
     if (req.method === "GET" && req.url === "/health") {
-      return json(200, { status: "ok", network: "eip155:8453", commit: /^[a-f0-9]{40}$/i.test(sha) ? sha : null });
+      return json(200, { status: "ok", mode: demo ? "demo" : "lookup",
+        network: "eip155:8453", commit: /^[a-f0-9]{40}$/i.test(sha) ? sha : null });
     }
     if (req.method !== "POST" || req.url !== "/check") return json(404, { reason: "not_found" });
 
@@ -29,7 +32,7 @@ export function createServer(reader) {
     try {
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 16384) return json(413, invalid);
+        if (size > (demo ? 128 : 16384)) return json(413, invalid);
         chunks.push(chunk);
       }
       input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -37,7 +40,7 @@ export function createServer(reader) {
       return json(400, invalid);
     }
     try {
-      const result = await checkX402Settlement(input, reader);
+      const result = demo ? await runDemo(input) : await checkX402Settlement(input, reader);
       const code = ["invalid_request", "unsupported_network"].includes(result.reason) ? 400
         : ["lookup_failed", "timeout", "invalid_receipt"].includes(result.reason) ? 503 : 200;
       return json(code, result);
@@ -49,5 +52,6 @@ export function createServer(reader) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);
-  createServer().listen(port, () => console.log(`x402-evidence-check listening on ${port}`));
+  createServer(undefined, {demo: process.argv.includes("--demo")})
+    .listen(port, () => console.log(`x402-evidence-check listening on ${port}`));
 }
