@@ -4,9 +4,10 @@
   "type": "module",
   "main": "src/index.js",
   "scripts": {
+    "test": "node --test",
     "start": "node server.js"
   },
   "dependencies": {
-    "viem": "^2.21.0"
+    "viem": "2.58.2"
   }
 }
