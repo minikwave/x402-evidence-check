@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Check a Payment</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
@@ -24,7 +25,7 @@
 <body>
   <div class="lang"><button type="button" class="secondary" id="lang" style="width:auto;padding:6px 12px;">한글</button></div>
   <h1 id="title">Check if a payment went through</h1>
-  <p class="help" id="help">Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.</p>
+  <p class="help" id="help">Check a Base USDC transfer. Other networks including Solana are unsupported.</p>
 
   <details>
     <summary id="help-summary">What do these fields mean?</summary>
@@ -53,7 +54,7 @@
     <button type="submit" id="submit">Check payment</button>
   </form>
 
-  <div id="result">
+  <div id="result" role="status" aria-live="polite">
     <p id="result-placeholder">The result will show here.</p>
   </div>
 
@@ -62,7 +63,7 @@
     const texts = {
       en: {
         title: "Check if a payment went through",
-        help: "Paste a transaction and who should have paid and received.<br>We'll tell you if the money actually moved.",
+        help: "Check a Base USDC transfer. Other networks including Solana are unsupported.",
         helpSummary: "What do these fields mean?",
         helpBody: "<strong>Transaction hash</strong> — the long code from the blockchain (starts with 0x).<br><strong>Who paid / Who received</strong> — the wallet addresses.<br><strong>Amount</strong> — in the smallest units. For USDC on Base, 1000000 means 1 USDC.",
         helpNote: "This checks Base USDC transfers. It does not move money or require a wallet.",
@@ -75,9 +76,12 @@
         submit: "Check payment",
         resultPlaceholder: "The result will show here.",
         checking: "Checking the transaction…",
-        confirmed: "Payment confirmed",
-        confirmedBody: "The money moved to the right place for the right amount.",
-        confirmedNext: "You can share this transaction so others can check it too.",
+        confirmed: "Transfer matched",
+        confirmedBody: "The receipt contains a matching USDC transfer.",
+        confirmedNext: "Check finality and the order ledger separately before fulfillment.",
+        pending: "The receipt is pending or unavailable. Check this transaction again before considering another payment.",
+        invalid: "Check the hash, addresses and positive whole-number amount. Only Base USDC is supported.",
+        reverted: "The transaction reverted. Reconcile the order before taking further action.",
         notConfirmed: "Payment not confirmed",
         mismatch: "The details don't match this transaction.",
         mismatchList: "<ul><li>Check the transaction hash</li><li>Check who paid and who received</li><li>Check the amount (smallest units)</li></ul>",
@@ -85,12 +89,12 @@
         placeholderNext: "Try a real Base USDC transaction. Sample values are only for testing the form.",
         error: "Couldn't check right now",
         errorBody: "Please wait a moment and try again.",
-        errorNext: "Make sure the server is running.",
+        errorNext: "Do not submit another payment while the result is unknown.",
         langBtn: "한글"
       },
       ko: {
         title: "결제가 완료되었는지 확인",
-        help: "트랜잭션과 보낸 사람, 받은 사람을 붙여넣으세요.<br>돈이 실제로 옮겨지는지 알려드립니다.",
+        help: "Base 네트워크의 USDC 전송만 확인합니다. Solana 등 다른 네트워크는 지원하지 않습니다.",
         helpSummary: "이 항목들은 무엇인가요?",
         helpBody: "<strong>트랜잭션 해시</strong> — 블록체인에서 본 긴 코드 (0x로 시작).<br><strong>보낸 사람 / 받은 사람</strong> — 지갑 주소.<br><strong>금액</strong> — 가장 작은 단위. Base USDC에서 1000000은 1 USDC입니다.",
         helpNote: "Base USDC 전송을 확인합니다. 돈을 옮기거나 지갑이 필요하지 않습니다.",
@@ -103,9 +107,12 @@
         submit: "결제 확인",
         resultPlaceholder: "결과가 여기에 나타납니다.",
         checking: "트랜잭션을 확인하는 중…",
-        confirmed: "결제 확인됨",
-        confirmedBody: "돈이 맞는 곳으로 맞는 금액이 옮겨졌습니다.",
-        confirmedNext: "이 트랜잭션을 공유하면 다른 사람도 확인할 수 있습니다.",
+        confirmed: "전송 내역 일치",
+        confirmedBody: "영수증에서 입력한 조건과 일치하는 USDC 전송을 찾았습니다.",
+        confirmedNext: "주문 처리 전 거래 확정 여부와 주문 원장을 따로 확인하세요.",
+        pending: "아직 영수증을 찾을 수 없습니다. 재결제하지 말고 같은 거래의 상태를 다시 조회하세요.",
+        invalid: "해시와 지갑 주소, 양의 정수 금액을 확인하세요. Base USDC만 지원합니다.",
+        reverted: "거래가 취소됐습니다. 다음 조치 전에 주문 원장을 확인하세요.",
         notConfirmed: "결제 미확인",
         mismatch: "입력한 내용이 트랜잭션과 맞지 않습니다.",
         mismatchList: "<ul><li>트랜잭션 해시를 확인하세요</li><li>보낸 사람과 받은 사람을 확인하세요</li><li>금액(가장 작은 단위)을 확인하세요</li></ul>",
@@ -113,7 +120,7 @@
         placeholderNext: "실제 Base USDC 트랜잭션을 사용해 보세요. 샘플 값은 폼 테스트용입니다.",
         error: "지금 확인할 수 없습니다",
         errorBody: "잠시 후 다시 시도해 주세요.",
-        errorNext: "서버가 실행 중인지 확인하세요.",
+        errorNext: "결과가 미확정인 동안 다시 결제하지 마세요.",
         langBtn: "English"
       }
     };
@@ -132,7 +139,8 @@
       document.getElementById("label-payee").innerHTML = t.labelPayee;
       document.getElementById("label-amount").innerHTML = t.labelAmount;
       document.getElementById("submit").textContent = t.submit;
-      document.getElementById("result-placeholder").textContent = t.resultPlaceholder;
+      const placeholder = document.getElementById("result-placeholder");
+      if (placeholder) placeholder.textContent = t.resultPlaceholder;
       document.getElementById("lang").textContent = t.langBtn;
       document.documentElement.lang = ko ? "ko" : "en";
     }
@@ -164,14 +172,16 @@
 
         if (json.verified) {
           box.innerHTML = `<p class="ok">${t.confirmed}</p><p>${t.confirmedBody}</p><p class="next">${t.confirmedNext}</p>`;
+        } else if (json.reason === "transfer_mismatch") {
+          box.innerHTML = `<p class="fail">${t.notConfirmed}</p><p>${t.mismatch}</p>${t.mismatchList}`;
+        } else if (json.reason === "demo_placeholder") {
+          box.innerHTML = `<p>${t.placeholder}</p><p class="next">${t.placeholderNext}</p>`;
         } else {
-          let msg = t.mismatch;
-          let extra = t.mismatchList;
-          if (json.reason === "tx_not_success" || json.reason === "demo_placeholder" || data.transactionHash.startsWith("0x00000000")) {
-            msg = t.placeholder;
-            extra = `<p class="next">${t.placeholderNext}</p>`;
-          }
-          box.innerHTML = `<p class="fail">${t.notConfirmed}</p><p>${msg}</p>${extra}`;
+          const message = {
+            tx_not_success: t.reverted, invalid_request: t.invalid,
+            unsupported_network: t.invalid, pending_or_unknown: t.pending,
+          }[json.reason];
+          box.textContent = message || t.error + " " + t.errorBody + " " + t.errorNext;
         }
       } catch (err) {
         box.innerHTML = `<p class="fail">${t.error}</p><p>${t.errorBody}</p><p class="next">${t.errorNext}</p>`;
