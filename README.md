@@ -33,5 +33,3 @@ Never use an inconclusive response to trigger another payment. A retry means a s
 Docker and Railway both run `node server.js --demo` on `PORT` (default 3000). This public mode accepts only a single JSON property on `POST /check`, such as `{"scenario":"match"}`, `{"scenario":"mismatch"}` or `{"scenario":"pending"}`. It rejects transaction details. It decodes synthetic logs in memory, has no payment or remote lookup path and stores no order data. Every successful response is labeled as a demo. Do not consume demo responses as evidence for any order.
 
 `GET /health` reports process readiness, mode, supported network and `RAILWAY_GIT_COMMIT_SHA` where available. Compare the commit to the deployed revision. Health does not test RPC availability. Use `npm start` for the local lookup mode described above.
-
-See [related evidence modules](https://github.com/minikwave/blockwave-modules) and [future proof options](https://github.com/minikwave/blockwave-modules/blob/main/docs/zk-placement.md).
